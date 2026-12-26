@@ -352,13 +352,222 @@ const subscribe = async () => {
   window.location.href = data.url;
 };
 exports.subscribe = subscribe;
-},{"./cfg":"mhI4","./utils":"FOZT"}],"imtx":[function(require,module,exports) {
+},{"./cfg":"mhI4","./utils":"FOZT"}],"LViS":[function(require,module,exports) {
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.fillLanguages = void 0;
+// The two-letter languages of src/gemini-stuff.ts in subtitles-translate-api.
+const LANGUAGES = {
+  af: 'Afrikaans',
+  sq: 'Albanian',
+  am: 'Amharic',
+  ar: 'Arabic',
+  hy: 'Armenian',
+  as: 'Assamese',
+  az: 'Azerbaijani',
+  eu: 'Basque',
+  be: 'Belarusian',
+  bn: 'Bengali',
+  bs: 'Bosnian',
+  bg: 'Bulgarian',
+  ca: 'Catalan',
+  zh: 'Chinese',
+  co: 'Corsican',
+  hr: 'Croatian',
+  cs: 'Czech',
+  da: 'Danish',
+  dv: 'Dhivehi',
+  nl: 'Dutch',
+  en: 'English',
+  eo: 'Esperanto',
+  et: 'Estonian',
+  fi: 'Finnish',
+  fr: 'French',
+  fy: 'Frisian',
+  gl: 'Galician',
+  ka: 'Georgian',
+  de: 'German',
+  el: 'Greek',
+  gu: 'Gujarati',
+  ht: 'Haitian Creole',
+  ha: 'Hausa',
+  iw: 'Hebrew',
+  hi: 'Hindi',
+  hu: 'Hungarian',
+  is: 'Icelandic',
+  ig: 'Igbo',
+  id: 'Indonesian',
+  ga: 'Irish',
+  it: 'Italian',
+  ja: 'Japanese',
+  jv: 'Javanese',
+  kn: 'Kannada',
+  kk: 'Kazakh',
+  km: 'Khmer',
+  ko: 'Korean',
+  ku: 'Kurdish',
+  ky: 'Kyrgyz',
+  lo: 'Lao',
+  la: 'Latin',
+  lv: 'Latvian',
+  lt: 'Lithuanian',
+  lb: 'Luxembourgish',
+  mk: 'Macedonian',
+  mg: 'Malagasy',
+  ms: 'Malay',
+  ml: 'Malayalam',
+  mt: 'Maltese',
+  mi: 'Maori',
+  mr: 'Marathi',
+  mn: 'Mongolian',
+  my: 'Myanmar (Burmese)',
+  ne: 'Nepali',
+  no: 'Norwegian',
+  ny: 'Nyanja (Chichewa)',
+  or: 'Odia (Oriya)',
+  ps: 'Pashto',
+  fa: 'Persian',
+  pl: 'Polish',
+  pt: 'Portuguese',
+  pa: 'Punjabi',
+  ro: 'Romanian',
+  ru: 'Russian',
+  sm: 'Samoan',
+  gd: 'Scots Gaelic',
+  sr: 'Serbian',
+  st: 'Sesotho',
+  sn: 'Shona',
+  sd: 'Sindhi',
+  si: 'Sinhala',
+  sk: 'Slovak',
+  sl: 'Slovenian',
+  so: 'Somali',
+  es: 'Spanish',
+  su: 'Sundanese',
+  sw: 'Swahili',
+  sv: 'Swedish',
+  tg: 'Tajik',
+  ta: 'Tamil',
+  te: 'Telugu',
+  th: 'Thai',
+  tr: 'Turkish',
+  uk: 'Ukrainian',
+  ur: 'Urdu',
+  ug: 'Uyghur',
+  uz: 'Uzbek',
+  vi: 'Vietnamese',
+  cy: 'Welsh',
+  xh: 'Xhosa',
+  yi: 'Yiddish',
+  yo: 'Yoruba',
+  zu: 'Zulu'
+};
+
+// Browsers use the newer codes of the same languages.
+const BROWSER_CODES = {
+  he: 'iw',
+  nb: 'no',
+  nn: 'no'
+};
+
+/** Fills the list and selects the language of the browser. */
+const fillLanguages = select => {
+  const browserCode = navigator.language.slice(0, 2).toLowerCase();
+  const selected = BROWSER_CODES[browserCode] || browserCode;
+  for (const [code, name] of Object.entries(LANGUAGES)) {
+    select.add(new Option(name, code, false, code === selected));
+  }
+};
+exports.fillLanguages = fillLanguages;
+},{}],"El3o":[function(require,module,exports) {
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.translateFile = exports.getFileUrl = void 0;
+var _auth = require("./auth0");
+var _cfg = require("./cfg");
+var _utils = require("./utils");
+const POLL_MS = 2000;
+const MAX_LOST_ANSWERS = 10; // in a row, about 20 seconds without the network
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const callApi = async (path, options = {}) => {
+  const token = await (0, _auth.getAuth0Client)().getTokenSilently();
+  return fetch(`${_cfg.apiUrl}/api/translations${path}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+};
+const readAnswer = async response => {
+  await (0, _utils.checkResError)(response, false);
+  return response.json();
+};
+
+/** Sends a file and waits until it is translated. Returns the id and a warning, if there is any. */
+const translateFile = async (file, targetLanguage, isPublic, onProgress) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('targetLanguage', targetLanguage);
+  formData.append('isPublic', isPublic);
+  const {
+    id
+  } = await readAnswer(await callApi('', {
+    method: 'POST',
+    body: formData
+  }));
+  let lost = 0;
+  for (;;) {
+    await wait(POLL_MS);
+    let response;
+    try {
+      response = await callApi(`/${id}`);
+    } catch (e) {
+      // no network for a moment does not stop the translation
+      if (++lost > MAX_LOST_ANSWERS) {
+        throw new Error('No connection. The translation goes on, but this page cannot show it.');
+      }
+      continue;
+    }
+    if (response.status >= 500 && ++lost <= MAX_LOST_ANSWERS) {
+      continue;
+    }
+    const job = await readAnswer(response);
+    lost = 0;
+    if (job.status === 'done') {
+      return {
+        id,
+        warning: job.warning
+      };
+    }
+    if (job.status === 'failed') {
+      throw new Error(job.error);
+    }
+    onProgress(job.progress);
+  }
+};
+exports.translateFile = translateFile;
+const getFileUrl = id => `${_cfg.apiUrl}/file/${id}`;
+exports.getFileUrl = getFileUrl;
+},{"./auth0":"hW48","./cfg":"mhI4","./utils":"FOZT"}],"imtx":[function(require,module,exports) {
 "use strict";
 
 var _auth = require("./auth0");
 var _cfg = require("./cfg");
 var _utils = require("./utils");
+var _languages = require("./languages");
+var _translations = require("./translations");
 //const host = 'http://localhost:3000';
+
+// Keep in step with FORMATS in src/formats/index.ts of subtitles-translate-api, and with `accept` in index.html.
+const SUBTITLE_EXTENSIONS = ['srt', 'vtt', 'ass', 'ssa', 'sub', 'sbv', 'txt'];
+const MAX_FILE_SIZE = 1_000_000; // the limit of the API
 
 var globals = {
   paymentUrl: undefined
@@ -419,47 +628,36 @@ function getTargetLang() {
   const targetLanguage = targetLanguageInput.value; // Pobierz wartość z pola target-language
   return targetLanguage;
 }
-async function startTranslateFiles(fileInput, targetLanguage) {
+async function startTranslateFiles(fileInput, targetLanguage, isPublic) {
   const files = fileInput.files;
   for (let i = 0; i < files.length; i++) {
-    const downloadButton = document.getElementById('download-btn-' + i);
-    const loadingDownload = document.getElementById('loading-' + i);
-    const error = document.getElementById('error-' + i);
-    loadingDownload.classList.remove('hidden');
-    await translateFile(fileInput, targetLanguage, i).then(dlUrl => {
-      downloadButton.classList.remove('hidden');
-      downloadButton.href = dlUrl;
-    }).catch(err => {
+    const loading = document.getElementById('loading-' + i);
+    loading.classList.remove('hidden');
+    await (0, _translations.translateFile)(files[i], targetLanguage, isPublic, progress => {
+      loading.innerText = `Translating... ${progress}%`;
+    }).then(({
+      id,
+      warning
+    }) => showTranslated(i, id, warning)).catch(err => {
       console.error(err);
-      error.classList.remove('hidden');
-      error.innerText = `Error: ${err.message}`;
-      //alert('Error translating file ' + files[i].name);
-      // todo dom el
+      showError(i, `Error: ${err.message}`);
     }).finally(() => {
-      loadingDownload.classList.add('hidden');
+      loading.classList.add('hidden');
     });
   }
 }
-async function translateFile(fileInput, targetLanguage, i) {
-  const formData = prepareInput(fileInput.files[i]);
-  formData.append('targetLanguage', targetLanguage); // Dodaj wartość target-language do danych formularza
-
-  const token = await (0, _auth.getAuth0Client)().getTokenSilently();
-  const response = await fetch(`${_cfg.apiUrl}/api/translate`, {
-    method: 'POST',
-    body: formData,
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  });
-  await (0, _utils.checkResError)(response, false); // moze false, bo errory z api nie widac
-  const fileId = await response.text();
-  console.log(fileId);
-  let downloadUrl = `${_cfg.apiUrl}/file/${fileId}`;
-  // set url for downloadButton
-  return downloadUrl;
-  //document.getElementById('loadingSuccess').classList.remove('hidden');
-  //loadingDownload.classList.add('hidden');
+function showError(i, text) {
+  const error = document.getElementById('error-' + i);
+  error.classList.remove('hidden');
+  error.innerText = text;
+}
+function showTranslated(i, id, warning) {
+  const downloadButton = document.getElementById('download-btn-' + i);
+  downloadButton.href = (0, _translations.getFileUrl)(id);
+  downloadButton.classList.remove('hidden');
+  if (warning) {
+    showError(i, warning);
+  }
 }
 async function fetchRandomSubtitles() {
   try {
@@ -637,6 +835,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       window.history.replaceState({}, document.title, "/");
     }
   }
+  (0, _languages.fillLanguages)(document.getElementById('target-language'));
   const fileInput = document.getElementById('file');
   const filenamePreview = document.getElementById('filename-preview');
   const uploadText = document.getElementById('upload-text');
@@ -659,15 +858,16 @@ document.addEventListener("DOMContentLoaded", async function () {
     //filenamePreview.textContent = '';
     try {
       const targetLanguage = getTargetLang();
-      if (targetLanguage && targetLanguage.length === 2) {
+      const isPublic = document.getElementById('is-public').checked;
+      if (targetLanguage) {
         step2.classList.add('hidden');
         //loading.classList.remove('hidden');
         getTranslationButton.classList.add('hidden');
-        await startTranslateFiles(fileInput, targetLanguage);
+        await startTranslateFiles(fileInput, targetLanguage, isPublic);
         //step2.classList.add('hidden');
         //loading.classList.add('hidden');
       } else {
-        alert('Please enter the target 2-letter language code. ');
+        alert('Please choose the language.');
       }
     } catch (error) {
       (0, _utils.handleResError)(error);
@@ -687,8 +887,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     const files = e.dataTransfer.files;
     let fileTooBig = false;
     for (const file of files) {
-      if (file.size > 350 * 1024) {
-        alert(`File ${file.name} is too big. Max is 350KB.`);
+      if (file.size > MAX_FILE_SIZE) {
+        alert(`File ${file.name} is too big. Max is 1 MB.`);
         fileTooBig = true;
       }
     }
@@ -700,16 +900,16 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
   fileInput.addEventListener('change', e => {
     const files = e.target.files;
-    const file = files[0];
-    if (file && file.size > 350 * 1024) {
-      // Sprawdzenie, czy rozmiar pliku przekracza 350 KB
-      alert('Files under <350kb allowed');
-      this.value = ''; // Wyczyszczenie wybranego pliku
+    const tooBig = [...files].find(file => file.size > MAX_FILE_SIZE);
+    if (tooBig) {
+      alert(`File ${tooBig.name} is too big. Max is 1 MB.`);
+      fileInput.value = ''; // Wyczyszczenie wybranego pliku
+      return;
     }
     handleFiles(files);
   });
   function validateFile(file) {
-    const allowedExtensions = ['srt']; // Add more extensions as needed
+    const allowedExtensions = SUBTITLE_EXTENSIONS;
     const fileName = file.name;
     const fileExtension = fileName.split('.').pop().toLowerCase();
     if (!allowedExtensions.includes(fileExtension)) {
@@ -788,19 +988,4 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
   console.log('DOMContentLoaded done.');
 });
-const languageCodes = ["AR", "BG", "CS", "DA", "DE", "EL", "EN",
-/*      "EN-GB",
-      "EN-US",*/
-"ES", "ET", "FI", "FR", "HU", "ID", "IT", "JA", "KO", "LT", "LV", "NB", "NL", "PL", "PT",
-/*   "PT-BR",
-   "PT-PT",*/
-"RO", "RU", "SK", "SL", "SV", "TR", "UK", "ZH"];
-const prepareInput = file => {
-  console.log({
-    file
-  });
-  const formData = new FormData();
-  formData.append('file', file);
-  return formData;
-};
-},{"./auth0":"hW48","./cfg":"mhI4","./utils":"FOZT"}]},{},["imtx"], null)
+},{"./auth0":"hW48","./cfg":"mhI4","./utils":"FOZT","./languages":"LViS","./translations":"El3o"}]},{},["imtx"], null)

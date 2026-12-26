@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 – feat: more subtitle formats and progress
+
+### Added
+
+- More formats besides SRT: VTT, ASS, SSA, SUB, SBV and TXT (MicroDVD, MPL2, TMPlayer), files up to 1 MB.
+- The progress of a translation in percent.
+- A question whether to show the translation on the public lists. Without agreeing it stays private.
+
+### Changed
+
+- The language is chosen from a list of names, starting with the language of the browser, instead of typing a two-letter code.
+- The privacy policy says that uploaded files are stored, when they are public and that their text is sent to Google and OpenAI.
+
 ## 2026-12-26 – fix: title and description for search engines
 
 ### Changed
