@@ -4,17 +4,17 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Translate Subtitles Online – AI Subtitle Translator for SRT Files</title>
+    <title>Translate Subtitles Online with AI – SRT, VTT, ASS, SUB</title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- SEO Meta Tags -->
     <meta name="description"
-          content="Translate SRT subtitles for movies and series online with AI that understands the context. Upload a file, choose one of about 40 languages and download it. The first translation is free.">
+          content="Translate subtitles for movies, series and anime with AI that understands the context: SRT, VTT, ASS, SSA, SUB, SBV and TXT files. Times and styles stay the same. The first translation is free.">
     <meta name="keywords"
           content="translate subtitles, translate subtitles for free, translate subtitles for free online,subtitles, free, online, ai, movie, series, translate movie, subs">
     <meta name="author" content="RepoGamesStudio">
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Translate Subtitles Online – AI Subtitle Translator for SRT Files">
+    <meta property="og:title" content="Translate Subtitles Online with AI – SRT, VTT, ASS, SUB">
     <meta property="og:description"
           content="Translate subtitles online with AI">
     <meta property="og:image" content="https://translatesubtitles.org/bg1.jpg">
@@ -22,7 +22,7 @@
     <meta property="og:type" content="website">
     <!-- Twitter Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Translate Subtitles Online – AI Subtitle Translator for SRT Files">
+    <meta name="twitter:title" content="Translate Subtitles Online with AI – SRT, VTT, ASS, SUB">
     <meta name="twitter:description"
           content="Translate subtitles online with AI">
     <meta name="twitter:image" content="https://translatesubtitles.org/bg1.jpg">
@@ -65,7 +65,7 @@
 
 
     <!--<h2 style="color:white; text-align: center;" class="seo">Its free</h2>-->
-    <h2 style="color:white; text-align: center;">Extensions: .srt</h2>
+    <h2 style="color:white; text-align: center;">Formats: .srt, .vtt, .ass, .ssa, .sub, .sbv, .txt (MicroDVD, MPL2, TMPlayer)</h2>
     <h2 style="color:#d7d7d7; text-align: center;">Multiple files supported</h2>
 
     </div>
@@ -78,18 +78,14 @@
                 <label for="file" class="the-label">
                     <span class="upload-text" id="upload-text"><button type="button" class="btn btn-primary" id="sub-btn">Upload or drop in subtitles</button></span>
                 </label>
-                <input type="file" name="files[]" id="file" class="hidden" accept=".srt" multiple>
+                <input type="file" name="files[]" id="file" class="hidden" accept=".srt,.vtt,.ass,.ssa,.sub,.sbv,.txt" multiple>
             </form>
 
             <div id="filename-previews" class="hidden"></div>
             <div style="text-align: center;width: 100%;" id="step2" class="hidden">
-                <h2 style="color:black; text-align: center;">
-                    <p>Supported language codes:</p>
-                    <p> ar, bn, bg, zh, hr, cs, da, nl, en, et, fi, fr, de, el, iw, hi, hu, id, it, ja, ko, lv, lt, no,
-                        pl, pt, ro, ru, sr, sk, sl, es, sw, sv, th, tr, uk, vi</p>
-                </h2>
                 <fieldset>
-                    <label><div style="margin: 12px;">Output language code:</div><input type="text" placeholder="en/pl/de..." id="target-language" minlength="2" maxlength="2"></label>
+                    <label><div style="margin: 12px;">Translate to:</div><select id="target-language"><option value="">Choose the language</option></select></label>
+                    <label style="display: block;margin-top: 12px;"><input type="checkbox" id="is-public"><span class="checkable">Show my subtitles on the public lists of this website, so that others can use them</span></label>
                 </fieldset>
 
                 <button style="max-width: 150px;margin-top: 20px;" type="button" class="btn btn-secondary" id="get-translation-btn">Translate</button>
@@ -106,8 +102,13 @@
                     <li class="class preview-group">
                         <span class="">{{this.name}}</span>
                         <div class="hidden" id="loading-{{@index}}">Translating...</div>
-                        <div class="hidden" id="error-{{@index}}">Error</div>
-                        <a class="btn btn-primary hidden" data-index="{{@index}}" href="#" id="download-btn-{{@index}}">Download</a>
+                        <div class="error hidden" id="error-{{@index}}">Error</div>
+                        <div class="result hidden" id="result-{{@index}}">
+                            <a class="button" href="#" id="download-btn-{{@index}}">Download</a>
+                            <a class="button" href="#" id="bilingual-btn-{{@index}}">Download with the original</a>
+                            <button type="button" id="preview-btn-{{@index}}">Preview</button>
+                            <table class="hidden" id="preview-{{@index}}"></table>
+                        </div>
                     </li>
                     {{/each}}
                 </ul>

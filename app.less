@@ -146,4 +146,28 @@ p {
   background: #eeeeee;
   padding: 10px;
   border-radius: 20px;
+
+  > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .result, .error {
+    grid-column: ~"1 / -1";
+  }
+  .button {
+    display: inline-block;
+    width: auto;
+    margin: 0 6px 6px 0;
+    padding: 8px 14px;
+    line-height: 20px;
+  }
+  table {
+    width: 100%;
+    margin-top: 10px;
+  }
+  td {
+    width: 50%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

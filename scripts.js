@@ -12,8 +12,14 @@ import {
 } from "./auth0";
 import {apiUrl} from "./cfg";
 import {checkResError, handleResError} from "./utils";
+import {fillLanguages} from "./languages";
+import {getFileUrl, getPreview, translateFile} from "./translations";
 
 //const host = 'http://localhost:3000';
+
+// Keep in step with FORMATS in src/formats/index.ts of subtitles-translate-api, and with `accept` in index.html.
+const SUBTITLE_EXTENSIONS = ['srt', 'vtt', 'ass', 'ssa', 'sub', 'sbv', 'txt'];
+const MAX_FILE_SIZE = 1_000_000; // the limit of the API
 
 var globals = {
     paymentUrl: undefined,
@@ -80,52 +86,53 @@ function getTargetLang() {
     return targetLanguage;
 }
 
-async function startTranslateFiles(fileInput, targetLanguage) {
+async function startTranslateFiles(fileInput, targetLanguage, isPublic) {
     const files = fileInput.files;
     for (let i = 0; i < files.length; i++) {
-        const downloadButton = document.getElementById('download-btn-'+i);
-        const loadingDownload = document.getElementById('loading-'+i);
-        const error = document.getElementById('error-'+i);
-        loadingDownload.classList.remove('hidden');
-        await translateFile(fileInput, targetLanguage, i)
-            .then(dlUrl => {
-                downloadButton.classList.remove('hidden');
-                downloadButton.href = dlUrl;
-            })
+        const loading = document.getElementById('loading-'+i);
+        loading.classList.remove('hidden');
+        await translateFile(files[i], targetLanguage, isPublic, progress => {
+            loading.innerText = `Translating... ${progress}%`;
+        })
+            .then(({id, warning}) => showTranslated(i, id, warning))
             .catch(err => {
                 console.error(err);
-                error.classList.remove('hidden');
-                error.innerText = `Error: ${err.message}`;
-                //alert('Error translating file ' + files[i].name);
-                // todo dom el
+                showError(i, `Error: ${err.message}`);
             }).finally(() => {
-                loadingDownload.classList.add('hidden');
+                loading.classList.add('hidden');
             });
     }
-
 }
-async function translateFile(fileInput, targetLanguage,i) {
-    const formData = prepareInput(fileInput.files[i]);
-    formData.append('targetLanguage', targetLanguage); // Dodaj wartość target-language do danych formularza
 
-    const token = await getAuth0Client().getTokenSilently();
-    const response = await fetch(`${apiUrl}/api/translate`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-            Authorization: `Bearer ${token}`
-        },
+function showError(i, text) {
+    const error = document.getElementById('error-'+i);
+    error.classList.remove('hidden');
+    error.innerText = text;
+}
+
+function showTranslated(i, id, warning) {
+    document.getElementById('download-btn-'+i).href = getFileUrl(id);
+    document.getElementById('bilingual-btn-'+i).href = getFileUrl(id, true);
+    document.getElementById('result-'+i).classList.remove('hidden');
+    if (warning) {
+        showError(i, warning);
+    }
+    const preview = document.getElementById('preview-'+i);
+    document.getElementById('preview-btn-'+i).addEventListener('click', async () => {
+        if (!preview.childElementCount) {
+            const pairs = await getPreview(id).catch(err => {
+                showError(i, `Error: ${err.message}`);
+                return [];
+            });
+            for (const {original, translated} of pairs) {
+                const row = preview.insertRow();
+                row.insertCell().innerText = original;
+                row.insertCell().innerText = translated;
+            }
+        }
+        preview.classList.toggle('hidden');
     });
-    await checkResError(response, false); // moze false, bo errory z api nie widac
-    const fileId = await response.text();
-    console.log(fileId);
-    let downloadUrl = `${apiUrl}/file/${fileId}`;
-    // set url for downloadButton
-    return downloadUrl;
-    //document.getElementById('loadingSuccess').classList.remove('hidden');
-    //loadingDownload.classList.add('hidden');
 }
-
 
 async function fetchRandomSubtitles() {
     try {
@@ -320,6 +327,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
 
+    fillLanguages(document.getElementById('target-language'));
     const fileInput = document.getElementById('file');
     const filenamePreview = document.getElementById('filename-preview');
     const uploadText = document.getElementById('upload-text');
@@ -342,15 +350,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         //filenamePreview.textContent = '';
         try {
             const targetLanguage = getTargetLang();
-            if (targetLanguage && targetLanguage.length === 2) {
+            const isPublic = document.getElementById('is-public').checked;
+            if (targetLanguage) {
                 step2.classList.add('hidden');
                 //loading.classList.remove('hidden');
                 getTranslationButton.classList.add('hidden');
-                await startTranslateFiles(fileInput, targetLanguage);
+                await startTranslateFiles(fileInput, targetLanguage, isPublic);
                 //step2.classList.add('hidden');
                 //loading.classList.add('hidden');
             } else {
-                alert('Please enter the target 2-letter language code. ');
+                alert('Please choose the language.');
             }
         } catch (error) {
             handleResError(error);
@@ -376,8 +385,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         let fileTooBig = false;
 
         for (const file of files) {
-            if (file.size > 350 * 1024) {
-                alert(`File ${file.name} is too big. Max is 350KB.`);
+            if (file.size > MAX_FILE_SIZE) {
+                alert(`File ${file.name} is too big. Max is 1 MB.`);
                 fileTooBig = true;
             }
         }
@@ -392,16 +401,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     fileInput.addEventListener('change', (e) => {
         const files = e.target.files;
-        const file = files[0];
-        if (file && file.size > 350 * 1024) { // Sprawdzenie, czy rozmiar pliku przekracza 350 KB
-            alert('Files under <350kb allowed');
-            this.value = ''; // Wyczyszczenie wybranego pliku
+        const tooBig = [...files].find(file => file.size > MAX_FILE_SIZE);
+        if (tooBig) {
+            alert(`File ${tooBig.name} is too big. Max is 1 MB.`);
+            fileInput.value = ''; // Wyczyszczenie wybranego pliku
+            return;
         }
         handleFiles(files);
     });
 
     function validateFile(file) {
-        const allowedExtensions = ['srt']; // Add more extensions as needed
+        const allowedExtensions = SUBTITLE_EXTENSIONS;
         const fileName = file.name;
         const fileExtension = fileName.split('.').pop().toLowerCase();
 
@@ -472,49 +482,3 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     console.log('DOMContentLoaded done.');
 });
-
-
-
-const languageCodes = [
-    "AR",
-    "BG",
-    "CS",
-    "DA",
-    "DE",
-    "EL",
-    "EN",
-    /*      "EN-GB",
-          "EN-US",*/
-    "ES",
-    "ET",
-    "FI",
-    "FR",
-    "HU",
-    "ID",
-    "IT",
-    "JA",
-    "KO",
-    "LT",
-    "LV",
-    "NB",
-    "NL",
-    "PL",
-    "PT",
-    /*   "PT-BR",
-       "PT-PT",*/
-    "RO",
-    "RU",
-    "SK",
-    "SL",
-    "SV",
-    "TR",
-    "UK",
-    "ZH"
-];
-
-const prepareInput = (file) => {
-    console.log({file})
-    const formData = new FormData();
-    formData.append('file', file);
-    return formData;
-}
