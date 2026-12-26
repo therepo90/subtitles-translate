@@ -6,18 +6,18 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
     <url>
-        <loc>https://translatesubtitles.org</loc>
+        <loc>https://translatesubtitles.org/</loc>
         <lastmod>2026-12-26</lastmod>
         <priority>1.00</priority>
         <xhtml:link
                 rel="alternate"
                 hreflang="en"
-                href="https://translatesubtitles.org"
+                href="https://translatesubtitles.org/"
         />
         <xhtml:link
                 rel="alternate"
                 hreflang="x-default"
-                href="https://translatesubtitles.org"
+                href="https://translatesubtitles.org/"
         />
         <changefreq>daily</changefreq>
     </url>

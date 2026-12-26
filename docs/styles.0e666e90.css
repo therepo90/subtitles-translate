@@ -3772,6 +3772,20 @@ p {
     align-items: center;
   }
 }
+.about h2 {
+  font-size: 20px;
+  margin: 20px 0 8px;
+}
+.about ol,
+.about ul {
+  margin-left: 20px;
+}
+.about ol {
+  list-style: decimal;
+}
+.about ul {
+  list-style: disc;
+}
 .hidden {
   display: none !important;
 }

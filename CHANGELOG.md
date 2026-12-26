@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 – feat: content for search engines and a page that fits a phone
+
+### Added
+
+- A part of the page for people and search engines: how to translate subtitles, formats, price, privacy and all the languages by
+  name. Search engines also get a description of the application (schema.org).
+
+### Changed
+
+- The title says "AI Subtitle Translator", what people look for.
+
+### Fixed
+
+- The page fits the screen of a phone. The lists of subtitles were wider than it.
+
 ## 2026-12-26 – feat: more subtitle formats and progress
 
 ### Added

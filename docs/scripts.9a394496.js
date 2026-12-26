@@ -670,7 +670,8 @@ async function fetchRandomSubtitles() {
       ul.style.color = 'white';
       ul.style.listStyleType = 'none';
       ul.style.textAlign = 'center';
-      ul.style.width = '600px';
+      ul.style.maxWidth = '600px';
+      ul.style.overflowWrap = 'anywhere';
       ul.style.margin = '0 auto';
       subtitles.forEach(sub => {
         const li = document.createElement('li');
@@ -703,7 +704,8 @@ async function fetchLatestSubtitles() {
       ul.style.color = 'white';
       ul.style.listStyleType = 'none';
       ul.style.textAlign = 'center';
-      ul.style.width = '600px';
+      ul.style.maxWidth = '600px';
+      ul.style.overflowWrap = 'anywhere';
       ul.style.margin = '0 auto';
       subtitles.forEach(sub => {
         const li = document.createElement('li');
@@ -767,6 +769,7 @@ async function fetchPaginatedSubtitles(page) {
       const pageLink = document.createElement('a');
       pageLink.href = '#';
       pageLink.textContent = i;
+      pageLink.style.display = 'inline-block'; // so that the numbers wrap on a phone
       pageLink.style.margin = '0 5px';
       pageLink.style.color = 'white';
       pageLink.style.textDecoration = 'none';
