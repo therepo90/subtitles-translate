@@ -102,13 +102,8 @@
                     <li class="class preview-group">
                         <span class="">{{this.name}}</span>
                         <div class="hidden" id="loading-{{@index}}">Translating...</div>
-                        <div class="error hidden" id="error-{{@index}}">Error</div>
-                        <div class="result hidden" id="result-{{@index}}">
-                            <a class="button" href="#" id="download-btn-{{@index}}">Download</a>
-                            <a class="button" href="#" id="bilingual-btn-{{@index}}">Download with the original</a>
-                            <button type="button" id="preview-btn-{{@index}}">Preview</button>
-                            <table class="hidden" id="preview-{{@index}}"></table>
-                        </div>
+                        <div class="hidden" id="error-{{@index}}">Error</div>
+                        <a class="btn btn-primary hidden" data-index="{{@index}}" href="#" id="download-btn-{{@index}}">Download</a>
                     </li>
                     {{/each}}
                 </ul>

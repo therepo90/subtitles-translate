@@ -2,12 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
-## 2026-12-26 – feat: more subtitle formats, progress and preview
+## 2026-12-26 – feat: more subtitle formats and progress
 
 ### Added
 
 - More formats besides SRT: VTT, ASS, SSA, SUB, SBV and TXT (MicroDVD, MPL2, TMPlayer), files up to 1 MB.
-- The progress of a translation in percent, a preview of the first lines, and a download with the original text under the translation.
+- The progress of a translation in percent.
 - A question whether to show the translation on the public lists. Without agreeing it stays private.
 
 ### Changed

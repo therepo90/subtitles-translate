@@ -13,7 +13,7 @@ import {
 import {apiUrl} from "./cfg";
 import {checkResError, handleResError} from "./utils";
 import {fillLanguages} from "./languages";
-import {getFileUrl, getPreview, translateFile} from "./translations";
+import {getFileUrl, translateFile} from "./translations";
 
 //const host = 'http://localhost:3000';
 
@@ -111,27 +111,12 @@ function showError(i, text) {
 }
 
 function showTranslated(i, id, warning) {
-    document.getElementById('download-btn-'+i).href = getFileUrl(id);
-    document.getElementById('bilingual-btn-'+i).href = getFileUrl(id, true);
-    document.getElementById('result-'+i).classList.remove('hidden');
+    const downloadButton = document.getElementById('download-btn-'+i);
+    downloadButton.href = getFileUrl(id);
+    downloadButton.classList.remove('hidden');
     if (warning) {
         showError(i, warning);
     }
-    const preview = document.getElementById('preview-'+i);
-    document.getElementById('preview-btn-'+i).addEventListener('click', async () => {
-        if (!preview.childElementCount) {
-            const pairs = await getPreview(id).catch(err => {
-                showError(i, `Error: ${err.message}`);
-                return [];
-            });
-            for (const {original, translated} of pairs) {
-                const row = preview.insertRow();
-                row.insertCell().innerText = original;
-                row.insertCell().innerText = translated;
-            }
-        }
-        preview.classList.toggle('hidden');
-    });
 }
 
 async function fetchRandomSubtitles() {

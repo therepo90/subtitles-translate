@@ -52,6 +52,4 @@ export const translateFile = async (file, targetLanguage, isPublic, onProgress) 
     }
 };
 
-export const getPreview = async (id) => readAnswer(await callApi(`/${id}/preview`));
-
-export const getFileUrl = (id, isBilingual = false) => `${apiUrl}/file/${id}${isBilingual ? '?bilingual=1' : ''}`;
+export const getFileUrl = (id) => `${apiUrl}/file/${id}`;
