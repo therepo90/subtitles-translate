@@ -138,7 +138,7 @@ export const buyCoins = async () => {
     console.log('rdr');
     window.location.href = data.url;
 }
-export const unsubscribe = async () => {
+export const unsubscribe = async (reason) => {
     const token = await auth0Client.getTokenSilently();
     console.log(token);
     const baseUrl = apiUrl;
@@ -146,8 +146,10 @@ export const unsubscribe = async () => {
     const response = await fetch(baseUrl+"/api/stripe/cancel-sub", {
         method: "POST",
         headers: {
-            Authorization: `Bearer ${token}`
-        }
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ reason })
     });
 
         await checkResError(response).catch(e => {

@@ -320,15 +320,19 @@ const buyCoins = async () => {
   window.location.href = data.url;
 };
 exports.buyCoins = buyCoins;
-const unsubscribe = async () => {
+const unsubscribe = async reason => {
   const token = await auth0Client.getTokenSilently();
   console.log(token);
   const baseUrl = _cfg.apiUrl;
   const response = await fetch(baseUrl + "/api/stripe/cancel-sub", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${token}`
-    }
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      reason
+    })
   });
   await (0, _utils.checkResError)(response).catch(e => {
     alert('Something gone wrong. Please contact RepoGamesStudio@gmail.com');
@@ -623,7 +627,7 @@ const setHandlers = async () => {
     (0, _auth.buyCoins)();
   });
   document.getElementById('unsub-yes').addEventListener('click', async () => {
-    (0, _auth.unsubscribe)().then(() => {
+    (0, _auth.unsubscribe)(document.getElementById('unsub-reason').value).then(() => {
       alert('done');
       window.location.reload();
     });

@@ -29,6 +29,7 @@
     <link rel="canonical" href="https://translatesubtitles.org/">
     <link rel="icon" type="image/x-icon" href="public/favicon.ico">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TranslateSubtitles","url":"https://translatesubtitles.org/","image":"https://translatesubtitles.org/bg1.jpg","description":"Translates subtitle files of movies and series with AI. Times and styles stay the same.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","featureList":["SRT subtitles","VTT subtitles","ASS subtitles","SSA subtitles","SUB subtitles","SBV subtitles","TXT subtitles"],"offers":{"@type":"Offer","price":"3.00","priceCurrency":"USD","description":"25 translations a month. The first translation is free."}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is TranslateSubtitles?","acceptedAnswer":{"@type":"Answer","text":"TranslateSubtitles is an online tool that translates subtitle files of movies, series and anime with AI into more than 100 languages. It works in the browser, nothing has to be installed."}},{"@type":"Question","name":"How to translate subtitles?","acceptedAnswer":{"@type":"Answer","text":"Log in and drop in your subtitle file. Choose the language you want. Download the translated file. It has the same format and the same times, so it fits your video at once."}},{"@type":"Question","name":"Which subtitle formats can I translate?","acceptedAnswer":{"@type":"Answer","text":"SRT – the most common subtitles of movies and series. VTT – WebVTT for videos on web pages. Positions, styles and notes stay as they are. ASS and SSA – anime subtitles. Fonts, colours, positions and karaoke stay untouched. SUB and TXT – older MicroDVD, MPL2 and TMPlayer files, also in old encodings such as Windows-1250. SBV – subtitles from YouTube."}},{"@type":"Question","name":"Is the subtitle translator free?","acceptedAnswer":{"@type":"Answer","text":"The first translation is free after you log in, no credit card is needed. Then it is $3 a month for 25 translations."}},{"@type":"Question","name":"How is it better than an ordinary translator?","acceptedAnswer":{"@type":"Answer","text":"The AI gets many lines of the dialogue at once, not single sentences, so it knows what the conversation is about. It also keeps the lines short enough to read."}},{"@type":"Question","name":"Who can see my subtitles?","acceptedAnswer":{"@type":"Answer","text":"Everybody. Translated subtitles are shown on the public lists of this website, so that others can use them too. Please do not upload files that you want to keep private."}}]}</script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400">
 
     <link rel="stylesheet" href="./styles.less">
@@ -269,7 +270,10 @@
         </div>
     </section>
     <div class="container about">
-        <h2>How to translate subtitles</h2>
+        <h2>What is TranslateSubtitles?</h2>
+        <p>TranslateSubtitles is an online tool that translates subtitle files of movies, series and anime with AI into more than 100
+            languages. It works in the browser, nothing has to be installed.</p>
+        <h2>How to translate subtitles?</h2>
         <ol>
             <li>Log in and drop in your subtitle file.</li>
             <li>Choose the language you want.</li>
@@ -466,7 +470,9 @@
             <label for="modal_unsub" class="close">&times;</label>
         </header>
         <section class="content">
-            Are you sure you want to cancel your subscription?
+            <p>Are you sure you want to cancel your subscription?</p>
+            <label for="unsub-reason">Reason (optional)</label>
+            <textarea id="unsub-reason" rows="3" maxlength="1000"></textarea>
         </section>
         <footer>
             <a class="button" href="#" id="unsub-yes">Yes</a>

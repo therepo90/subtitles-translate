@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 – feat: reason of a canceled subscription, questions and answers for ChatGPT
+
+### Added
+
+- Canceling a subscription asks for the reason. It is optional. Deploy subtitles-translate-api first.
+- "What is TranslateSubtitles?" on the page, and the questions with answers also as data (schema.org) for ChatGPT and other search
+  engines.
+
 ## 2026-12-26 – fix: stay signed in after reloading the page, translations are public
 
 ### Changed

@@ -73,7 +73,7 @@ const setHandlers = async () => {
         buyCoins();
     });
     document.getElementById('unsub-yes').addEventListener('click', async () => {
-        unsubscribe().then(() => {
+        unsubscribe(document.getElementById('unsub-reason').value).then(() => {
             alert('done');
             window.location.reload();
         });
