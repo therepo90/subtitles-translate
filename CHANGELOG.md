@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 – fix: stay signed in after reloading the page, translations are public
+
+### Changed
+
+- Translations are public without asking. The page and the privacy policy say so.
+
+### Fixed
+
+- Reloading the page does not sign the user out any more.
+
 ## 2026-12-26 – feat: content for search engines and a page that fits a phone
 
 ### Added

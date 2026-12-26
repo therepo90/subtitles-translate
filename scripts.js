@@ -86,12 +86,12 @@ function getTargetLang() {
     return targetLanguage;
 }
 
-async function startTranslateFiles(fileInput, targetLanguage, isPublic) {
+async function startTranslateFiles(fileInput, targetLanguage) {
     const files = fileInput.files;
     for (let i = 0; i < files.length; i++) {
         const loading = document.getElementById('loading-'+i);
         loading.classList.remove('hidden');
-        await translateFile(files[i], targetLanguage, isPublic, progress => {
+        await translateFile(files[i], targetLanguage, progress => {
             loading.innerText = `Translating... ${progress}%`;
         })
             .then(({id, warning}) => showTranslated(i, id, warning))
@@ -338,12 +338,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         //filenamePreview.textContent = '';
         try {
             const targetLanguage = getTargetLang();
-            const isPublic = document.getElementById('is-public').checked;
             if (targetLanguage) {
                 step2.classList.add('hidden');
                 //loading.classList.remove('hidden');
                 getTranslationButton.classList.add('hidden');
-                await startTranslateFiles(fileInput, targetLanguage, isPublic);
+                await startTranslateFiles(fileInput, targetLanguage);
                 //step2.classList.add('hidden');
                 //loading.classList.add('hidden');
             } else {

@@ -18,11 +18,11 @@ const readAnswer = async (response) => {
 };
 
 /** Sends a file and waits until it is translated. Returns the id and a warning, if there is any. */
-export const translateFile = async (file, targetLanguage, isPublic, onProgress) => {
+export const translateFile = async (file, targetLanguage, onProgress) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('targetLanguage', targetLanguage);
-    formData.append('isPublic', isPublic);
+    formData.append('isPublic', 'true'); // shown on the public lists, the privacy policy says so
     const {id} = await readAnswer(await callApi('', {method: 'POST', body: formData}));
 
     let lost = 0;

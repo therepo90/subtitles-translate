@@ -130,6 +130,12 @@ const redirectUrl = "false" === 'true' ? 'http://localhost:1234' : 'https://tran
 const auth0Cfg = exports.auth0Cfg = {
   "domain": "translatesubtitles.eu.auth0.com",
   "clientId": "Yl7KeMwXe4zeLMPz9zIHc33Nircfgxh1",
+  // By default the session is only in the memory of the tab, and browsers block the third-party cookies that would bring it
+  // back, so reloading the page signed the user out.
+  cacheLocation: 'localstorage',
+  useRefreshTokens: true,
+  useRefreshTokensFallback: true,
+  // when Auth0 gives no refresh token
   authorizationParams: {
     redirect_uri: redirectUrl,
     audience: 'https://translatesubtitles'
@@ -511,11 +517,11 @@ const readAnswer = async response => {
 };
 
 /** Sends a file and waits until it is translated. Returns the id and a warning, if there is any. */
-const translateFile = async (file, targetLanguage, isPublic, onProgress) => {
+const translateFile = async (file, targetLanguage, onProgress) => {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('targetLanguage', targetLanguage);
-  formData.append('isPublic', isPublic);
+  formData.append('isPublic', 'true'); // shown on the public lists, the privacy policy says so
   const {
     id
   } = await readAnswer(await callApi('', {
@@ -628,12 +634,12 @@ function getTargetLang() {
   const targetLanguage = targetLanguageInput.value; // Pobierz wartość z pola target-language
   return targetLanguage;
 }
-async function startTranslateFiles(fileInput, targetLanguage, isPublic) {
+async function startTranslateFiles(fileInput, targetLanguage) {
   const files = fileInput.files;
   for (let i = 0; i < files.length; i++) {
     const loading = document.getElementById('loading-' + i);
     loading.classList.remove('hidden');
-    await (0, _translations.translateFile)(files[i], targetLanguage, isPublic, progress => {
+    await (0, _translations.translateFile)(files[i], targetLanguage, progress => {
       loading.innerText = `Translating... ${progress}%`;
     }).then(({
       id,
@@ -861,12 +867,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     //filenamePreview.textContent = '';
     try {
       const targetLanguage = getTargetLang();
-      const isPublic = document.getElementById('is-public').checked;
       if (targetLanguage) {
         step2.classList.add('hidden');
         //loading.classList.remove('hidden');
         getTranslationButton.classList.add('hidden');
-        await startTranslateFiles(fileInput, targetLanguage, isPublic);
+        await startTranslateFiles(fileInput, targetLanguage);
         //step2.classList.add('hidden');
         //loading.classList.add('hidden');
       } else {
