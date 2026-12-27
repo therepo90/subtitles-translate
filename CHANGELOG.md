@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-27 – fix: free subscriptions no longer end by themselves
+
+### Changed
+
+- The page says that the normal price comes after the 3 free months. The account shows the next payment as of any other subscription.
+
 ## 2026-12-27 – feat: new subscriptions are free for 3 months, buying coins is off
 
 ### Changed

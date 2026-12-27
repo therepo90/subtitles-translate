@@ -53,11 +53,10 @@ const setHandlers = async () => {
         document.getElementById('coins').textContent = coins;
         if (sub) {
             document.getElementById('curr-period-end').textContent = new Date(sub.currentPeriodEnd).toISOString().split('T')[0];
-            document.getElementById('next-payment-row').classList.toggle('hidden', sub.endsWithPeriod || !!sub.free);
-            document.getElementById('free-until-end').classList.toggle('hidden', !sub.free);
+            document.getElementById('next-payment-row').classList.toggle('hidden', sub.endsWithPeriod);
             document.getElementById('unsub-btn').classList.toggle('hidden', sub.endsWithPeriod);
             document.getElementById('ends-with-period').classList.toggle('hidden', !sub.endsWithPeriod);
-            if (sub.endsWithPeriod || sub.free) {
+            if (sub.endsWithPeriod) {
                 return;
             }
             document.getElementById('next-payment').textContent = new Date(sub.nextPaymentDate).toISOString().split('T')[0];
