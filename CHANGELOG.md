@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-27 – feat: a card is needed for the free months
+
+### Changed
+
+- The page no longer says that the 3 free months need no card.
+
 ## 2026-12-27 – fix: free subscriptions no longer end by themselves
 
 ### Changed
