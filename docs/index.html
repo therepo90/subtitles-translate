@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="style.d85930e9.css">
     <script src="https://cdn.jsdelivr.net/npm/handlebars@latest/dist/handlebars.js"></script>
     <script src="https://cdn.auth0.com/js/auth0-spa-js/2.0/auth0-spa-js.production.js"></script>
-    <script src="scripts.c496888e.js" defer=""></script>
+    <script src="scripts.5991a42e.js" defer=""></script>
 </head>
 <body>
 <div class="main">
@@ -438,7 +438,11 @@
             </div>
             <div>
                 <p><b>Current period end:</b> <span id="curr-period-end">?</span></p>
-                <p><b>Next payment:</b> <span id="next-payment">?</span>, <b>Amount:</b> <span id="amount">?</span></p>
+                <p id="next-payment-row"><b>Next payment:</b> <span id="next-payment">?</span>, <b>Amount:</b> <span id="amount">?</span></p>
+            </div>
+            <div id="ends-with-period" class="hidden">
+                <p>Your subscription ends on that day. Subscribe again to keep premium: the first payment comes after the current period.</p>
+                <button class="button" id="subscribe-again-btn">Subscribe again</button>
             </div>
             <div>
                 <button class="button" id="buy-coins-btn">Buy 25 coins(25 files)</button>

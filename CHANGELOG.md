@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## Unreleased
+
+### Added
+
+- When the subscription is about to end, the account shows it and has a button to subscribe again. Deploy subtitles-translate-api first.
+
 ## 2026-12-26 – feat: reason of a canceled subscription, questions and answers for ChatGPT
 
 ### Added

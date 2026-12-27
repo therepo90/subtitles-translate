@@ -608,6 +608,12 @@ const setHandlers = async () => {
     document.getElementById('coins').textContent = coins;
     if (sub) {
       document.getElementById('curr-period-end').textContent = new Date(sub.currentPeriodEnd).toISOString().split('T')[0];
+      document.getElementById('next-payment-row').classList.toggle('hidden', sub.endsWithPeriod);
+      document.getElementById('unsub-btn').classList.toggle('hidden', sub.endsWithPeriod);
+      document.getElementById('ends-with-period').classList.toggle('hidden', !sub.endsWithPeriod);
+      if (sub.endsWithPeriod) {
+        return;
+      }
       document.getElementById('next-payment').textContent = new Date(sub.nextPaymentDate).toISOString().split('T')[0];
       const formattedCurrency = sub.amountDue.toLocaleString('en-US', {
         style: 'currency',
@@ -622,6 +628,9 @@ const setHandlers = async () => {
   document.getElementById('unsub-btn').addEventListener('click', async () => {
     document.getElementById('modal_unsub').checked = true; // open modal
     //document.getElementById('modal_1').checked = false; // close modal
+  });
+  document.getElementById('subscribe-again-btn').addEventListener('click', async () => {
+    openSubscribeModal();
   });
   document.getElementById('buy-coins-btn').addEventListener('click', async () => {
     (0, _auth.buyCoins)();
