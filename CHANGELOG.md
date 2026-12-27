@@ -2,7 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
-## Unreleased
+## 2026-12-27 – feat: new subscriptions are free for 3 months, buying coins is off
+
+### Changed
+
+- The price list and the questions say that a subscription is free for 3 months, without a card. The account shows when it ends instead of
+  the next payment. Deploy subtitles-translate-api first.
+- The button for buying coins is gray, with a note that it is disabled.
 
 ### Added
 

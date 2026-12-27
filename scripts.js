@@ -53,10 +53,11 @@ const setHandlers = async () => {
         document.getElementById('coins').textContent = coins;
         if (sub) {
             document.getElementById('curr-period-end').textContent = new Date(sub.currentPeriodEnd).toISOString().split('T')[0];
-            document.getElementById('next-payment-row').classList.toggle('hidden', sub.endsWithPeriod);
+            document.getElementById('next-payment-row').classList.toggle('hidden', sub.endsWithPeriod || !!sub.free);
+            document.getElementById('free-until-end').classList.toggle('hidden', !sub.free);
             document.getElementById('unsub-btn').classList.toggle('hidden', sub.endsWithPeriod);
             document.getElementById('ends-with-period').classList.toggle('hidden', !sub.endsWithPeriod);
-            if (sub.endsWithPeriod) {
+            if (sub.endsWithPeriod || sub.free) {
                 return;
             }
             document.getElementById('next-payment').textContent = new Date(sub.nextPaymentDate).toISOString().split('T')[0];
@@ -429,7 +430,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 console.log({user})
                 if(!user.premium) {
                     if(!user.usagesLeft) {
-                        alert('You have no usages left. Subscribe or buy more coins.');
+                        alert('You have no usages left. Subscribe to get more, it is free for 3 months.');
                         document.getElementById('pricing').scrollIntoView({behavior: 'smooth'});
                         return;
                     }
